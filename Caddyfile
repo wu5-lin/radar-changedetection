@@ -1,0 +1,15 @@
+:8788 {
+	# ChangeDetection.io under /cd/ (official subpath recipe:
+	# strip prefix + X-Forwarded-Prefix, app runs with USE_X_SETTINGS=1)
+	redir /cd /cd/ permanent
+	handle_path /cd/* {
+		reverse_proxy 127.0.0.1:5000 {
+			header_up X-Forwarded-Prefix /cd
+		}
+	}
+
+	# Everything else -> Freebie Radar
+	handle {
+		reverse_proxy 127.0.0.1:8789
+	}
+}

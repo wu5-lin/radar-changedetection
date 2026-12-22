@@ -24,6 +24,7 @@ RUN pip3 install --no-cache-dir --break-system-packages "changedetection.io==0.7
 COPY --from=radar /app /app/radar
 
 COPY Caddyfile /etc/caddy/Caddyfile
+COPY relay.py /app/relay.py
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh && mkdir -p /data/changedetection
 

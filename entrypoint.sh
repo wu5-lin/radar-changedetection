@@ -16,16 +16,20 @@ RADAR_PID=$!
 USE_X_SETTINGS=1 changedetection.io -d /data/changedetection -p 5000 -h 127.0.0.1 &
 CD_PID=$!
 
+# --- Translation relay on 127.0.0.1:8790 ---
+python3 /app/relay.py &
+RELAY_PID=$!
+
 # --- Caddy front door on :8788 ---
 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
 CADDY_PID=$!
 
 shutdown() {
-  kill "$RADAR_PID" "$CD_PID" "$CADDY_PID" 2>/dev/null
+  kill "$RADAR_PID" "$CD_PID" "$CADDY_PID" "$RELAY_PID" 2>/dev/null
 }
 trap shutdown TERM INT
 
-wait -n "$RADAR_PID" "$CD_PID" "$CADDY_PID"
+wait -n "$RADAR_PID" "$CD_PID" "$CADDY_PID" "$RELAY_PID"
 EXIT_CODE=$?
 echo "[entrypoint] a process exited (code $EXIT_CODE), shutting down container" >&2
 shutdown

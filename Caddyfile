@@ -8,6 +8,11 @@
 		}
 	}
 
+	# Translation relay under /tr/ (Google free endpoint, cached)
+	handle /tr/* {
+		reverse_proxy 127.0.0.1:8790
+	}
+
 	# Everything else -> Freebie Radar
 	handle {
 		reverse_proxy 127.0.0.1:8789

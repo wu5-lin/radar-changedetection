@@ -76,6 +76,7 @@ class H(BaseHTTPRequestHandler):
                 body = ET.tostring(root, encoding="utf-8", xml_declaration=True)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/rss+xml; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(body)
             else:

@@ -1,6 +1,6 @@
-# Freebie Radar + ChangeDetection.io in ONE container.
-# Main port 8788 (Caddy): / -> radar (127.0.0.1:8789), /cd/ -> changedetection (127.0.0.1:5000)
-# Persistent data under /data: radar.db (existing, preserved) + changedetection/ datastore.
+# Freebie Radar + translation relay in ONE container. (ChangeDetection removed 2026-12-24: noise, no value.)
+# Main port 8788 (Caddy): / -> radar (127.0.0.1:8789), /tr/ -> relay (127.0.0.1:8790)
+# Persistent data under /data: radar.db + translate-cache.json.
 
 FROM zichuanlan/freebie-radar:latest AS radar
 
@@ -17,16 +17,13 @@ RUN apt-get update \
         python3 python3-pip caddy curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Plain requests fetcher only (no Playwright/browser). Pinned version.
-RUN pip3 install --no-cache-dir --break-system-packages "changedetection.io==0.71.4"
-
 # Radar app exactly as shipped in its official image (no native deps, libc-agnostic).
 COPY --from=radar /app /app/radar
 
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY relay.py /app/relay.py
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh && mkdir -p /data/changedetection
+RUN chmod +x /entrypoint.sh
 
 EXPOSE 8788
 VOLUME ["/data"]

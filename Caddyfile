@@ -1,5 +1,5 @@
 :8788 {
-	# Translation relay under /tr/ (Google free endpoint, cached)
+	# Translation relay under /tr/ (authenticated queries, public RSS)
 	handle /tr/* {
 		reverse_proxy 127.0.0.1:8790
 	}

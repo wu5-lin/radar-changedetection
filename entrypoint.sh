@@ -3,6 +3,9 @@
 # so the platform restarts the whole container instead of serving half-broken.
 set -u
 
+relay_token="${TRANSLATE_TOKEN:-}"
+unset TRANSLATE_TOKEN
+
 # --- Freebie Radar on 127.0.0.1:8789 (env like ADMIN_TOKEN/PUSH_CHANNEL pass through) ---
 cd /app/radar
 PORT=8789 HOST=127.0.0.1 DATABASE_PATH=/data/radar.db \
@@ -10,8 +13,9 @@ PORT=8789 HOST=127.0.0.1 DATABASE_PATH=/data/radar.db \
 RADAR_PID=$!
 
 # --- Translation relay on 127.0.0.1:8790 ---
-python3 /app/relay.py &
+(unset ADMIN_TOKEN PUSH_CHANNEL; export TRANSLATE_TOKEN="$relay_token"; exec python3 /app/relay.py) &
 RELAY_PID=$!
+unset relay_token
 
 # --- Caddy front door on :8788 ---
 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
